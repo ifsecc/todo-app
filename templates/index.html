@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="get">
+  <label>Uživatel:
+    <select name="user_id" onchange="this.form.submit()">
+      {% for u in users %}
+        <option value="{{u.id}}" {% if u.id==selected_user_id %}selected{% endif %}>{{u.username}}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Zobrazit:
+    <select name="show" onchange="this.form.submit()">
+      <option value="open" {% if show=='open' %}selected{% endif %}>Otevřené</option>
+      <option value="done" {% if show=='done' %}selected{% endif %}>Hotové</option>
+      <option value="all"  {% if show=='all'  %}selected{% endif %}>Vše</option>
+    </select>
+  </label>
+  <noscript><button type="submit">Filtrovat</button></noscript>
+</form>
+
+<hr>
+
+<h2>Přidat úkol</h2>
+<form method="post" action="/tasks">
+  <input type="hidden" name="user_id" value="{{selected_user_id}}">
+  <input name="title" placeholder="Název úkolu" required>
+  <input name="description" placeholder="Popis">
+  <input name="due_date" type="date" placeholder="YYYY-MM-DD">
+  <button type="submit">Přidat</button>
+</form>
+
+<hr>
+
+<h2>Úkoly</h2>
+<ul>
+  {% for t in tasks %}
+    <li>
+      <form method="post" action="/tasks/{{t.id}}/toggle" style="display:inline;">
+        <button title="přepnout">{{ "✅" if t.done else "⬜" }}</button>
+      </form>
+      <strong>{{ t.title }}</strong>
+      {% if t.due_date %}<small> (do {{ t.due_date }})</small>{% endif %}
+      {% if t.description %} – {{ t.description }}{% endif %}
+      <form method="post" action="/tasks/{{t.id}}/delete" style="display:inline;margin-left:.5rem;">
+        <button title="smazat">🗑️</button>
+      </form>
+    </li>
+  {% else %}
+    <li>Žádné úkoly.</li>
+  {% endfor %}
+</ul>
+{% endblock %}
